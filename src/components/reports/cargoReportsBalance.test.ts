@@ -19,6 +19,8 @@ const reports: CargoReport[] = [
     driver: 'Carlos',
     note: '',
     fullValue: 1_000_000,
+    secondValue: 0,
+    thirdValue: 0,
     extraProfit: 50_000,
     fuelCost: 100_000,
     tollCost: 50_000,
@@ -36,6 +38,8 @@ const reports: CargoReport[] = [
     driver: 'Maria',
     note: '',
     fullValue: 500_000,
+    secondValue: 0,
+    thirdValue: 0,
     extraProfit: 0,
     fuelCost: 50_000,
     tollCost: 0,
@@ -53,6 +57,8 @@ const reports: CargoReport[] = [
     driver: 'Carlos',
     note: '',
     fullValue: 750_000,
+    secondValue: 0,
+    thirdValue: 0,
     extraProfit: 100_000,
     fuelCost: 0,
     tollCost: 0,
@@ -102,6 +108,20 @@ describe('calculateCargoReportsBalance', () => {
 
     expect(balance.totalNet).toBe(2_100_000);
     expect(balance.loadCount).toBe(3);
+  });
+
+  it('subtotals the second and third values and adds them to income and net', () => {
+    const withExtraValues = reports.map((report, index) => ({
+      ...report,
+      secondValue: (index + 1) * 10_000,
+      thirdValue: (index + 1) * 1000,
+    }));
+    const balance = calculateCargoReportsBalance(withExtraValues);
+
+    expect(balance.totalSecondValue).toBe(60_000);
+    expect(balance.totalThirdValue).toBe(6000);
+    expect(balance.totalIncome).toBe(2_466_000);
+    expect(balance.totalNet).toBe(2_166_000);
   });
 });
 

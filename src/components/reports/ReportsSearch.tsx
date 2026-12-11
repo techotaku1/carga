@@ -21,7 +21,8 @@ export const ReportsSearch = (props: {
   variant?: 'default' | 'range';
 }) => {
   const t = useTranslations('ReportsBoard');
-  const inputClass = 'rounded-lg border border-gray-300 px-3 py-2 text-sm';
+  const inputClass =
+    'min-h-11 w-full rounded-lg border border-gray-400 bg-white px-3 py-2 text-base focus:border-[#0c2434] focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-[#0c2434]';
   const showQuery = props.variant !== 'range';
   const { rangeUnit } = props.filters;
   const invalidRange = hasInvertedRange(props.filters);
@@ -33,9 +34,9 @@ export const ReportsSearch = (props: {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
         {showQuery && (
-          <div className="flex min-w-55 flex-1 flex-col gap-1">
+          <div className="col-span-2 flex min-w-55 flex-1 flex-col gap-1">
             <label className="text-xs font-medium text-gray-500" htmlFor="search-query">
               {t('search_label')}
             </label>
@@ -53,7 +54,7 @@ export const ReportsSearch = (props: {
           </div>
         )}
 
-        <div className="flex flex-col gap-1">
+        <div className="col-span-2 flex flex-col gap-1">
           <label className="text-xs font-medium text-gray-500" htmlFor="search-range-unit">
             {t('search_range_unit')}
           </label>
@@ -119,7 +120,7 @@ export const ReportsSearch = (props: {
 
         {hasActiveFilters(props.filters) && (
           <button
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900"
+            className="col-span-2 min-h-11 rounded-lg border border-gray-400 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-gray-500 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c2434]"
             onClick={() => {
               props.onFiltersChange({ ...props.filters, from: '', query: '', to: '' });
             }}

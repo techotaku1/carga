@@ -6,6 +6,20 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "dev-pglite-5433",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "pglite-server",
+        "-m",
+        "100",
+        "--db=local.db",
+        "--port=5433",
+        "--include-database-url",
+        "--run=node node_modules/npm-run-all/bin/run-s/index.js db:migrate dev:next"
+      ],
+      "port": 3000
     }
   ]
 }

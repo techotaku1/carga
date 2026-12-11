@@ -2,9 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { FiPlusCircle } from 'react-icons/fi';
 import type { CargoReportsBalance } from './cargoReportsBalance';
 import { loadOtherCostLabel } from './otherCostLabelStorage';
+import { PlateBadge } from './PlateBadge';
+import { VALUE_PLATE_CAPTIONS } from './reportPlates';
 
 const currencyFormatter = new Intl.NumberFormat('es-CO', {
   style: 'currency',
@@ -12,9 +13,49 @@ const currencyFormatter = new Intl.NumberFormat('es-CO', {
   maximumFractionDigits: 0,
 });
 
-const tileClass = 'rounded-lg border border-gray-200 bg-white px-3 py-2';
-const labelClass = 'flex items-center gap-1 text-[0.7rem] text-gray-500 uppercase tracking-wide';
-const valueClass = 'font-bold text-base tabular-nums';
+type LedgerLine = { id: string; label: string; amount: number; plate?: string };
+
+const LedgerGroup = (props: {
+  title: string;
+  total: number;
+  lines: LedgerLine[];
+  tone: 'income' | 'costs';
+}) => {
+  const toneClass =
+    props.tone === 'income'
+      ? 'border-emerald-700 text-emerald-800'
+      : 'border-amber-600 text-amber-800';
+
+  return (
+    <section
+      aria-label={props.title}
+      className="rounded-[0.95rem] border border-gray-200 bg-white p-4 shadow-sm"
+    >
+      <div className={`flex items-baseline justify-between gap-3 border-b-2 pb-2 ${toneClass}`}>
+        <h2 className="text-sm font-semibold">{props.title}</h2>
+        <p className="text-xl font-bold tabular-nums">{currencyFormatter.format(props.total)}</p>
+      </div>
+      <dl>
+        {props.lines.map((line) => (
+          <div
+            className="flex items-center justify-between gap-3 border-b border-dashed border-gray-200 py-2 last:border-0"
+            key={line.id}
+          >
+            <dt className="flex min-w-0 items-center gap-2 text-sm text-gray-700">
+              <span className="truncate">{line.label}</span>
+              {line.plate && <PlateBadge plate={line.plate} size="sm" />}
+            </dt>
+            <dd
+              className={`text-sm font-semibold tabular-nums ${line.amount === 0 ? 'text-gray-500' : 'text-gray-900'}`}
+            >
+              {currencyFormatter.format(line.amount)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+};
 
 export const BalanceTotals = (props: { balance: CargoReportsBalance }) => {
   const t = useTranslations('ReportsBoard');
@@ -25,84 +66,78 @@ export const BalanceTotals = (props: { balance: CargoReportsBalance }) => {
   }, []);
 
   const net = props.balance.totalNet;
-  const otherCostLabel = otherLabel || t('field_other_cost');
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
-          <p className={`${labelClass} text-emerald-700`}>{t('balance_income')}</p>
-          <p className={`${valueClass} text-emerald-700`}>
-            {currencyFormatter.format(props.balance.totalIncome)}
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
-          <p className={`${labelClass} text-amber-700`}>{t('balance_expenses')}</p>
-          <p className={`${valueClass} text-amber-700`}>
-            {currencyFormatter.format(props.balance.totalCosts)}
-          </p>
-        </div>
-
-        <div className="rounded-lg bg-[#0c2434] px-3 py-2 text-[#f7f5ef]">
-          <p className={`${labelClass} text-[#f7f5ef]/60`}>{t('balance_net')}</p>
-          <p className={`${valueClass} ${net >= 0 ? 'text-[#f5c518]' : 'text-rose-400'}`}>
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.85fr)]">
+      <section
+        aria-label={t('balance_net')}
+        className="flex flex-col justify-between gap-4 rounded-[0.95rem] bg-[#0c2434] p-4 text-[#f7f5ef] shadow-sm sm:col-span-2 lg:order-last lg:col-span-1"
+      >
+        <div>
+          <h2 className="text-sm text-[#f7f5ef]/80">{t('balance_net')}</h2>
+          <p
+            className={`text-3xl font-bold tabular-nums ${net >= 0 ? 'text-[#f5c518]' : 'text-rose-300'}`}
+          >
             {currencyFormatter.format(net)}
           </p>
         </div>
-      </div>
+        <p className="flex items-baseline justify-between gap-3 border-t border-white/15 pt-3 text-sm text-[#f7f5ef]/80">
+          {t('balance_count')}
+          <span className="text-lg font-semibold text-[#f7f5ef] tabular-nums">
+            {props.balance.loadCount}
+          </span>
+        </p>
+      </section>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-        <div className={tileClass}>
-          <p className={labelClass}>{t('column_full_value')}</p>
-          <p className={`${valueClass} text-gray-900`}>
-            {currencyFormatter.format(props.balance.totalFullValue)}
-          </p>
-        </div>
+      <LedgerGroup
+        lines={[
+          {
+            id: 'fullValue',
+            label: t('column_full_value'),
+            amount: props.balance.totalFullValue,
+            plate: VALUE_PLATE_CAPTIONS.fullValue,
+          },
+          {
+            id: 'secondValue',
+            label: t('column_second_value'),
+            amount: props.balance.totalSecondValue,
+            plate: VALUE_PLATE_CAPTIONS.secondValue,
+          },
+          {
+            id: 'thirdValue',
+            label: t('column_third_value'),
+            amount: props.balance.totalThirdValue,
+          },
+          {
+            id: 'extraProfit',
+            label: t('field_extra_profit'),
+            amount: props.balance.totalExtraProfit,
+          },
+        ]}
+        title={t('balance_income')}
+        tone="income"
+        total={props.balance.totalIncome}
+      />
 
-        <div className={tileClass}>
-          <p className={labelClass}>
-            <FiPlusCircle aria-hidden="true" className="text-emerald-600" />
-            {t('field_extra_profit')}
-          </p>
-          <p className={`${valueClass} text-emerald-700`}>
-            {currencyFormatter.format(props.balance.totalExtraProfit)}
-          </p>
-        </div>
-
-        <div className={tileClass}>
-          <p className={labelClass}>{t('field_fuel_cost')}</p>
-          <p className={`${valueClass} text-amber-700`}>
-            {currencyFormatter.format(props.balance.totalFuelCost)}
-          </p>
-        </div>
-
-        <div className={tileClass}>
-          <p className={labelClass}>{t('field_toll_cost')}</p>
-          <p className={`${valueClass} text-amber-700`}>
-            {currencyFormatter.format(props.balance.totalTollCost)}
-          </p>
-        </div>
-
-        <div className={tileClass}>
-          <p className={labelClass}>{otherCostLabel}</p>
-          <p className={`${valueClass} text-amber-700`}>
-            {currencyFormatter.format(props.balance.totalOtherCost)}
-          </p>
-        </div>
-
-        <div className={tileClass}>
-          <p className={labelClass}>{t('field_driver_payment')}</p>
-          <p className={`${valueClass} text-amber-700`}>
-            {currencyFormatter.format(props.balance.totalDriverPayment)}
-          </p>
-        </div>
-
-        <div className={tileClass}>
-          <p className={labelClass}>{t('balance_count')}</p>
-          <p className={`${valueClass} text-gray-900`}>{props.balance.loadCount}</p>
-        </div>
-      </div>
+      <LedgerGroup
+        lines={[
+          { id: 'fuelCost', label: t('field_fuel_cost'), amount: props.balance.totalFuelCost },
+          { id: 'tollCost', label: t('field_toll_cost'), amount: props.balance.totalTollCost },
+          {
+            id: 'otherCost',
+            label: otherLabel || t('field_other_cost'),
+            amount: props.balance.totalOtherCost,
+          },
+          {
+            id: 'driverPayment',
+            label: t('field_driver_payment'),
+            amount: props.balance.totalDriverPayment,
+          },
+        ]}
+        title={t('balance_expenses')}
+        tone="costs"
+        total={props.balance.totalCosts}
+      />
     </div>
   );
 };

@@ -12,7 +12,7 @@ const ADD_DRIVER_VALUE = 'add-driver';
 
 const labelClass = 'text-sm font-medium text-gray-700';
 const selectClass =
-  'w-full rounded-lg border border-gray-300 py-2 pr-3 pl-9 focus:border-[#0c2434] focus:outline-none';
+  'min-h-11 w-full rounded-lg border border-gray-400 bg-white py-2 pr-3 pl-9 text-base focus:border-[#0c2434] focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-[#0c2434]';
 const iconClass = 'pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-400';
 
 export const DriverSelect = (props: { form: UseFormReturn<ReportFormValues> }) => {

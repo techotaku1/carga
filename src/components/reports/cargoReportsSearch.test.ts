@@ -17,6 +17,8 @@ const report = (overrides: Partial<CargoReport>): CargoReport => ({
   driver: 'Pedro Ramírez',
   note: '',
   fullValue: 1000,
+  secondValue: 0,
+  thirdValue: 0,
   extraProfit: 0,
   fuelCost: 0,
   tollCost: 0,

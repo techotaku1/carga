@@ -3,7 +3,7 @@
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
 const navButtonClass =
-  'flex w-12 shrink-0 items-center justify-center rounded-lg border border-white/15 text-[#f7f5ef] transition-colors hover:border-[#f5c518] hover:text-[#f5c518] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-white/15 disabled:hover:text-[#f7f5ef]';
+  'flex min-h-11 w-12 shrink-0 items-center justify-center rounded-lg border border-white/15 text-[#f7f5ef] transition-colors hover:border-[#f5c518] hover:text-[#f5c518] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-white/15 disabled:hover:text-[#f7f5ef]';
 
 export const BalanceNavigator = (props: {
   eyebrow: string;
@@ -27,10 +27,8 @@ export const BalanceNavigator = (props: {
     </button>
 
     <div className="flex flex-1 flex-wrap items-center justify-center gap-x-3 gap-y-0 rounded-lg border border-white/15 px-4 py-2.5 text-center">
-      <span className="text-xs font-semibold tracking-[0.2em] text-[#f5c518] uppercase">
-        {props.eyebrow}
-      </span>
-      <span className="text-lg font-semibold capitalize sm:text-xl">{props.label}</span>
+      <span className="text-sm font-medium text-[#f5c518]">{props.eyebrow}</span>
+      <span className="text-lg font-semibold first-letter:uppercase sm:text-xl">{props.label}</span>
     </div>
 
     <button

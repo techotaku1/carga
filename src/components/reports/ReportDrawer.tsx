@@ -55,17 +55,17 @@ export const ReportDrawer = (props: {
       ref={setDialogRef}
       closedby="any"
       aria-label={props.title}
-      className="drawer-slide-in fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-full max-w-2xl overflow-y-auto border-0 bg-white p-0 shadow-2xl backdrop:bg-black/50"
+      className="drawer-slide-in fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-full max-w-2xl overflow-y-auto overscroll-contain border-0 bg-white p-0 shadow-2xl backdrop:bg-black/50"
       onClose={() => {
         props.onClose();
       }}
     >
-      <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
-        <h2 className="text-lg font-semibold text-gray-900">{props.title}</h2>
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-white px-5 py-3">
+        <h2 className="text-lg font-semibold text-balance text-gray-900">{props.title}</h2>
         <button
           type="button"
           aria-label={t('drawer_close')}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-xl text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-xl text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-[#0c2434] pointer-coarse:h-11 pointer-coarse:w-11"
           onClick={() => {
             dialogRef.current?.close();
           }}

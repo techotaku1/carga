@@ -201,17 +201,17 @@ export const ReportsBoard = () => {
         <div className="flex-1">
           <ReportsSearch filters={filters} onFiltersChange={setFilters} />
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
           <Link
             href="/dashboard/balance/"
-            className="inline-flex items-center gap-2 rounded-lg border border-[#0c2434] px-4 py-2 font-semibold text-[#0c2434] shadow-sm transition-colors hover:bg-[#0c2434] hover:text-[#f7f5ef]"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#0c2434] px-4 py-2 font-semibold text-[#0c2434] shadow-sm transition-colors hover:bg-[#0c2434] hover:text-[#f7f5ef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c2434]"
           >
             <FiBarChart2 aria-hidden="true" />
             {t('view_balance')}
           </Link>
           <button
             type="button"
-            className="rounded-lg bg-[#f5c518] px-4 py-2 font-semibold text-black shadow-sm transition-colors hover:bg-[#e3b512]"
+            className="min-h-11 rounded-lg bg-[#f5c518] px-4 py-2 font-semibold text-black shadow-sm transition-colors hover:bg-[#e3b512] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c2434]"
             onClick={() => {
               setEditingReport(null);
               setDrawerOpen(true);
@@ -222,7 +222,7 @@ export const ReportsBoard = () => {
         </div>
       </section>
 
-      <section className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+      <section className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none">
         {searchActive && (
           <p className="mb-4 text-sm text-gray-600">
             {`${t('search_results')}: ${searchResults.length} · ${currencyFormatter.format(resultsNet)}`}

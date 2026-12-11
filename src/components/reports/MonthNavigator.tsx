@@ -26,10 +26,10 @@ export const MonthNavigator = (props: {
   }).format(new Date(`${props.month}-01T00:00:00`));
 
   const navButtonClass =
-    'flex h-full w-16 items-center justify-center rounded-lg border border-white/15 text-[#f7f5ef] transition-colors hover:border-[#f5c518] hover:text-[#f5c518] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-white/15 disabled:hover:text-[#f7f5ef]';
+    'flex h-full min-h-11 w-11 items-center sm:w-16 justify-center rounded-lg border border-white/15 text-[#f7f5ef] transition-colors hover:border-[#f5c518] hover:text-[#f5c518] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-white/15 disabled:hover:text-[#f7f5ef]';
 
   return (
-    <section className="grid gap-4 rounded-xl bg-[#14161b] px-5 py-4 text-[#f7f5ef] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+    <section className="grid gap-4 rounded-xl bg-[#14161b] px-3 py-3 text-[#f7f5ef] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5 sm:py-4">
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-2 sm:grid-cols-[auto_minmax(18rem,1fr)_auto]">
         <button
           aria-label={t('month_previous')}
@@ -51,11 +51,11 @@ export const MonthNavigator = (props: {
             <path d="M15 18 9 12l6-6" />
           </svg>
         </button>
-        <div className="flex min-w-0 flex-col justify-center rounded-lg border border-white/15 px-4 py-2 text-center">
-          <p className="text-xs font-semibold tracking-[0.2em] text-[#f5c518] uppercase">
-            {t('month_eyebrow')}
+        <div className="flex min-w-0 flex-col justify-center rounded-lg border border-white/15 px-2 py-2 text-center sm:px-4">
+          <p className="text-xs font-medium text-[#f5c518] sm:text-sm">{t('month_eyebrow')}</p>
+          <p className="text-lg leading-tight font-semibold text-balance first-letter:uppercase sm:text-2xl">
+            {monthLabel}
           </p>
-          <p className="text-xl leading-tight font-semibold capitalize sm:text-2xl">{monthLabel}</p>
         </div>
         <div className="flex items-stretch gap-2">
           <button
@@ -79,7 +79,7 @@ export const MonthNavigator = (props: {
             </svg>
           </button>
           <button
-            className="rounded-lg border border-white/15 px-3 py-2 text-sm font-medium transition-colors hover:border-[#f5c518] hover:text-[#f5c518] disabled:cursor-not-allowed disabled:opacity-30"
+            className="rounded-lg border border-white/15 px-2 py-2 text-xs font-medium transition-colors hover:border-[#f5c518] hover:text-[#f5c518] disabled:cursor-not-allowed disabled:opacity-30 sm:px-3 sm:text-sm"
             disabled={!props.hasNext}
             onClick={props.onLatest}
             type="button"
@@ -89,7 +89,7 @@ export const MonthNavigator = (props: {
         </div>
       </div>
 
-      <div className="flex items-center gap-8">
+      <div className="flex items-center justify-around gap-8 border-t border-white/10 pt-3 sm:justify-start sm:border-0 sm:pt-0">
         <div>
           <p className="text-xs text-[#f7f5ef]/60">{t('month_loads')}</p>
           <p className="text-xl font-bold">{props.loadCount}</p>

@@ -34,6 +34,8 @@ export const cargoReportsSchema = pgTable('cargo_reports', {
   driver: text('driver').notNull().default(''),
   note: text('note').notNull().default(''),
   fullValue: integer('full_value').notNull().default(0), // valor completo del flete (con ganancia)
+  secondValue: integer('second_value').notNull().default(0), // valor 2
+  thirdValue: integer('third_value').notNull().default(0), // valor 3
   extraProfit: integer('extra_profit').notNull().default(0), // ganancia extra
   fuelCost: integer('fuel_cost').notNull().default(0),
   tollCost: integer('toll_cost').notNull().default(0),

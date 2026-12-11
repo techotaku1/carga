@@ -29,7 +29,9 @@ import type { CargoReport } from './CargoReport';
 import { reportNet } from './CargoReport';
 import { DeleteReportDialog } from './DeleteReportDialog';
 import { loadOtherCostLabel } from './otherCostLabelStorage';
+import { PlateBadge } from './PlateBadge';
 import { ReportDrawer } from './ReportDrawer';
+import { VALUE_PLATE_CAPTIONS } from './reportPlates';
 
 const currencyFormatter = new Intl.NumberFormat('es-CO', {
   style: 'currency',
@@ -47,6 +49,8 @@ type ReportsTableText = {
   columnDriver: string;
   columnNote: string;
   columnFullValue: string;
+  columnSecondValue: string;
+  columnThirdValue: string;
   fieldExtraProfit: string;
   fieldFuelCost: string;
   fieldTollCost: string;
@@ -90,6 +94,8 @@ const isReportsTableText = (value: unknown): value is ReportsTableText => {
     columnNote,
     columnPaid,
     columnPlate,
+    columnSecondValue,
+    columnThirdValue,
     deleteReport,
     editReport,
     fieldDriverPayment,
@@ -112,6 +118,8 @@ const isReportsTableText = (value: unknown): value is ReportsTableText => {
     columnNote,
     columnPaid,
     columnPlate,
+    columnSecondValue,
+    columnThirdValue,
     deleteReport,
     editReport,
     fieldDriverPayment,
@@ -181,11 +189,36 @@ const reportsTableMeta = (value: unknown): ReportsTableMeta | undefined => {
 };
 
 const headerClass =
-  'whitespace-nowrap border-l border-slate-200 px-1.5 py-2 text-center text-[10px] font-bold tracking-tight text-[#0c2434] uppercase';
+  'sticky top-0 z-10 whitespace-nowrap border-l border-slate-200 bg-[#f7f5ef] px-1.5 py-2 text-center text-[11px] font-semibold text-[#0c2434] shadow-[inset_0_-2px_0_#0c2434]';
 const cellClass =
   'whitespace-nowrap border-l border-slate-200 px-1.5 py-2 text-center align-middle text-[13px]';
 const numberCellClass = `${cellClass} tabular-nums`;
 const costCellClass = `${numberCellClass} text-amber-700`;
+
+// Below a 56rem container the table turns into one card per report. Cells keep their DOM
+// order; labels come from each cell's data-label, and empty values are hidden.
+const cardCellReset =
+  '@max-4xl:border-l-0 @max-4xl:px-0 @max-4xl:text-left @max-4xl:whitespace-normal';
+const cardHeadCell = `${cardCellReset} @max-4xl:flex @max-4xl:items-center @max-4xl:self-stretch @max-4xl:border-b @max-4xl:border-slate-200 @max-4xl:py-2.5`;
+const cardTextCell = `${cardCellReset} @max-4xl:basis-1/2 @max-4xl:pt-2 @max-4xl:pr-2 @max-4xl:text-sm @max-4xl:before:block @max-4xl:before:text-xs @max-4xl:before:text-[#64748b] @max-4xl:before:content-[attr(data-label)] @max-4xl:data-empty:hidden`;
+const cardWideTextCell = `${cardTextCell} @max-4xl:basis-full`;
+const cardMoneyCell = `${cardCellReset} @max-4xl:flex @max-4xl:basis-full @max-4xl:items-baseline @max-4xl:justify-between @max-4xl:gap-3 @max-4xl:py-1 @max-4xl:text-sm @max-4xl:before:font-normal @max-4xl:before:text-gray-600 @max-4xl:before:content-[attr(data-label)] @max-4xl:data-empty:hidden`;
+const cardNetCell =
+  '@max-4xl:mt-2 @max-4xl:flex @max-4xl:basis-full @max-4xl:items-baseline @max-4xl:justify-between @max-4xl:rounded-lg @max-4xl:border-l-0 @max-4xl:px-3 @max-4xl:py-2.5 @max-4xl:text-base @max-4xl:before:text-sm @max-4xl:before:text-[#f7f5ef]/70 @max-4xl:before:content-[attr(data-label)]';
+const textColumns = new Set(['loadNumber', 'company', 'city', 'driver']);
+const moneyColumns = new Set([
+  'fullValue',
+  'secondValue',
+  'thirdValue',
+  'extraProfit',
+  'fuelCost',
+  'tollCost',
+  'otherCost',
+  'driverPayment',
+]);
+const costColumns = new Set(['fuelCost', 'tollCost', 'otherCost', 'driverPayment']);
+const actionButtonClass =
+  'flex h-7 w-7 items-center justify-center gap-2 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-[#0c2434] pointer-coarse:min-h-11 pointer-coarse:min-w-11 @max-4xl:h-11 @max-4xl:w-auto @max-4xl:border @max-4xl:px-4 @max-4xl:text-sm @max-4xl:font-medium';
 
 const earningClass = (amount: number) =>
   amount >= 0 ? 'font-semibold text-emerald-700' : 'font-semibold text-rose-600';
@@ -198,10 +231,11 @@ const reportIdentifier = (report: CargoReport) => {
   return report.loadNumber;
 };
 
-const Header = (props: { children: string; icon: React.ReactNode }) => (
-  <span className="flex flex-col items-center justify-center gap-0.5 leading-none">
+const Header = (props: { children: string; icon: React.ReactNode; caption?: string }) => (
+  <span className="flex flex-col items-center justify-center gap-1 leading-none">
     <span className="text-base leading-none">{props.icon}</span>
     <span>{props.children}</span>
+    {props.caption && <PlateBadge plate={props.caption} size="sm" />}
   </span>
 );
 
@@ -209,7 +243,9 @@ const Header = (props: { children: string; icon: React.ReactNode }) => (
 // DOM for screen readers; it is only clipped visually.
 const TruncatedCell = (props: { value: string; width: string }) =>
   props.value ? (
-    <span className={`mx-auto block truncate ${props.width}`}>{props.value}</span>
+    <span className={`mx-auto block truncate @max-4xl:mx-0 @max-4xl:w-auto ${props.width}`}>
+      {props.value}
+    </span>
   ) : (
     <span className="text-gray-400">—</span>
   );
@@ -228,18 +264,23 @@ const columns: ColumnDef<CargoReport>[] = [
       const pending = meta?.pendingPaidIds.has(report.id) ?? false;
 
       return (
-        <input
-          aria-label={meta?.paidStatusLabel(report)}
-          checked={report.paid}
-          className="h-4 w-4 cursor-pointer accent-emerald-700 disabled:cursor-wait disabled:opacity-60"
-          disabled={pending}
-          onChange={(event) => {
-            if (meta) {
-              void meta.onPaidChange(report, event.target.checked);
-            }
-          }}
-          type="checkbox"
-        />
+        <label className="inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center gap-2 @max-4xl:justify-start pointer-coarse:min-h-11 pointer-coarse:min-w-11">
+          <input
+            aria-label={meta?.paidStatusLabel(report)}
+            checked={report.paid}
+            className="h-4 w-4 cursor-pointer accent-emerald-700 disabled:cursor-wait disabled:opacity-60 pointer-coarse:h-5 pointer-coarse:w-5"
+            disabled={pending}
+            onChange={(event) => {
+              if (meta) {
+                void meta.onPaidChange(report, event.target.checked);
+              }
+            }}
+            type="checkbox"
+          />
+          <span aria-hidden="true" className="hidden text-sm text-gray-700 @max-4xl:inline">
+            {meta?.text.columnPaid}
+          </span>
+        </label>
       );
     },
   },
@@ -258,9 +299,7 @@ const columns: ColumnDef<CargoReport>[] = [
         {reportsTableMeta(context.table.options.meta)?.text.columnPlate ?? ''}
       </Header>
     ),
-    cell: (context) => (
-      <span className="font-bold text-[#0c2434]">{context.getValue<string>()}</span>
-    ),
+    cell: (context) => <PlateBadge plate={context.getValue<string>()} />,
   },
   {
     accessorKey: 'loadNumber',
@@ -311,7 +350,7 @@ const columns: ColumnDef<CargoReport>[] = [
       return note ? (
         <button
           aria-label={meta?.text.viewNote}
-          className="mx-auto block w-[11ch] truncate text-center text-[#0c2434] hover:underline"
+          className="mx-auto block w-[11ch] truncate text-center text-[#0c2434] hover:underline @max-4xl:mx-0 @max-4xl:w-full @max-4xl:text-left"
           onClick={() => {
             meta?.onViewNote(context.row.original);
           }}
@@ -327,8 +366,26 @@ const columns: ColumnDef<CargoReport>[] = [
   {
     accessorKey: 'fullValue',
     header: (context) => (
-      <Header icon={<PiMoneyWavy aria-hidden="true" />}>
+      <Header caption={VALUE_PLATE_CAPTIONS.fullValue} icon={<PiMoneyWavy aria-hidden="true" />}>
         {reportsTableMeta(context.table.options.meta)?.text.columnFullValue ?? ''}
+      </Header>
+    ),
+    cell: (context) => currencyFormatter.format(context.getValue<number>()),
+  },
+  {
+    accessorKey: 'secondValue',
+    header: (context) => (
+      <Header caption={VALUE_PLATE_CAPTIONS.secondValue} icon={<PiMoneyWavy aria-hidden="true" />}>
+        {reportsTableMeta(context.table.options.meta)?.text.columnSecondValue ?? ''}
+      </Header>
+    ),
+    cell: (context) => currencyFormatter.format(context.getValue<number>()),
+  },
+  {
+    accessorKey: 'thirdValue',
+    header: (context) => (
+      <Header icon={<PiMoneyWavy aria-hidden="true" />}>
+        {reportsTableMeta(context.table.options.meta)?.text.columnThirdValue ?? ''}
       </Header>
     ),
     cell: (context) => currencyFormatter.format(context.getValue<number>()),
@@ -407,26 +464,32 @@ const columns: ColumnDef<CargoReport>[] = [
       const { original: report } = context.row;
 
       return (
-        <div className="flex items-center justify-center gap-1">
+        <div className="flex items-center justify-center gap-1 @max-4xl:justify-end @max-4xl:gap-2">
           <button
             aria-label={meta?.text.editReport}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-slate-100 hover:text-[#0c2434]"
+            className={`${actionButtonClass} text-gray-500 hover:bg-slate-100 hover:text-[#0c2434] @max-4xl:border-slate-300 @max-4xl:text-[#0c2434]`}
             onClick={() => {
               meta?.onEdit(report);
             }}
             type="button"
           >
             <FiEdit2 aria-hidden="true" />
+            <span aria-hidden="true" className="hidden @max-4xl:inline">
+              {meta?.text.editReport}
+            </span>
           </button>
           <button
             aria-label={meta?.text.deleteReport}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-red-600 transition-colors hover:bg-red-50 hover:text-red-800"
+            className={`${actionButtonClass} text-red-600 hover:bg-red-50 hover:text-red-800 @max-4xl:border-red-200`}
             onClick={() => {
               meta?.onDeleteRequest(report);
             }}
             type="button"
           >
             <FiTrash2 aria-hidden="true" />
+            <span aria-hidden="true" className="hidden @max-4xl:inline">
+              {meta?.text.deleteReport}
+            </span>
           </button>
         </div>
       );
@@ -436,27 +499,45 @@ const columns: ColumnDef<CargoReport>[] = [
 
 const cellClassFor = (columnId: string) => {
   if (columnId === 'paid') {
-    return 'whitespace-nowrap px-1.5 py-2 text-center align-middle';
+    return `whitespace-nowrap px-1.5 py-1 text-center align-middle ${cardHeadCell} @max-4xl:-order-1`;
   }
 
   if (columnId === 'date') {
-    return `${cellClass} border-l-2 border-[#0c2434] text-gray-600`;
+    return `${cellClass} border-l-2 border-[#0c2434] text-gray-600 ${cardHeadCell} @max-4xl:-order-2 @max-4xl:flex-1 @max-4xl:px-3 @max-4xl:text-sm`;
+  }
+
+  if (columnId === 'plate') {
+    return `${cellClass} ${cardHeadCell} @max-4xl:-order-3`;
   }
 
   if (columnId === 'net') {
-    return `${numberCellClass} border-l-2 border-[#0c2434] bg-[#14161b]`;
+    return `${numberCellClass} border-l-2 border-[#0c2434] bg-[#14161b] ${cardNetCell}`;
   }
 
-  if (columnId === 'fullValue' || columnId === 'extraProfit') {
-    return numberCellClass;
+  if (columnId === 'actions') {
+    return `${cellClass} ${cardCellReset} @max-4xl:basis-full @max-4xl:pt-3`;
   }
 
-  if (['fuelCost', 'tollCost', 'otherCost', 'driverPayment'].includes(columnId)) {
-    return costCellClass;
+  if (columnId === 'note') {
+    return `${cellClass} ${cardWideTextCell}`;
+  }
+
+  if (textColumns.has(columnId)) {
+    return `${cellClass} ${cardTextCell}`;
+  }
+
+  if (costColumns.has(columnId)) {
+    return `${costCellClass} ${cardMoneyCell}`;
+  }
+
+  if (moneyColumns.has(columnId)) {
+    return `${numberCellClass} ${cardMoneyCell}`;
   }
 
   return cellClass;
 };
+
+const isEmptyValue = (value: unknown) => value === '' || value === 0;
 
 export const ReportsTable = (props: {
   reports: CargoReport[];
@@ -492,6 +573,24 @@ export const ReportsTable = (props: {
     }
   };
 
+  const otherCostHeader = otherLabel || t('field_other_cost');
+  const cardLabels: Record<string, string> = {
+    loadNumber: t('column_load_number'),
+    company: t('column_company'),
+    city: t('column_city'),
+    driver: t('column_driver'),
+    note: t('column_note'),
+    fullValue: `${t('column_full_value')} ${VALUE_PLATE_CAPTIONS.fullValue}`,
+    secondValue: `${t('column_second_value')} ${VALUE_PLATE_CAPTIONS.secondValue}`,
+    thirdValue: t('column_third_value'),
+    extraProfit: t('field_extra_profit'),
+    fuelCost: t('field_fuel_cost'),
+    tollCost: t('field_toll_cost'),
+    otherCost: otherCostHeader,
+    driverPayment: t('field_driver_payment'),
+    net: t('column_net'),
+  };
+
   const table = useReactTable({
     columns,
     data: props.reports,
@@ -499,7 +598,7 @@ export const ReportsTable = (props: {
     getRowId: (report) => report.id,
     meta: {
       reportsTable: {
-        otherCostHeader: otherLabel || t('field_other_cost'),
+        otherCostHeader,
         onDeleteRequest: setReportToDelete,
         onEdit: props.onEdit,
         onPaidChange: updatePaidStatus,
@@ -525,6 +624,8 @@ export const ReportsTable = (props: {
           columnNote: t('column_note'),
           columnPaid: t('column_paid'),
           columnPlate: t('column_plate'),
+          columnSecondValue: t('column_second_value'),
+          columnThirdValue: t('column_third_value'),
           deleteReport: t('delete_report'),
           editReport: t('edit_report'),
           fieldDriverPayment: t('field_driver_payment'),
@@ -543,51 +644,61 @@ export const ReportsTable = (props: {
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div>
       {paidUpdateError && (
         <p className="mb-3 text-sm text-red-700" role="alert">
           {t('paid_update_error')}
         </p>
       )}
-      <table className="w-full border-collapse text-center">
-        <thead className="bg-[#f7f5ef]">
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr className="border-b-2 border-[#0c2434]" key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <th
-                  className={`${headerClass}${header.column.id === 'paid' ? ' border-l-0' : ''}${header.column.id === 'date' || header.column.id === 'net' ? ' border-l-2 border-[#0c2434]' : ''}`}
-                  key={header.id}
-                >
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(header.column.columnDef.header, header.getContext())}
-                </th>
-              ))}
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {table.getRowModel().rows.map((row) => {
-            const pending = pendingPaidIds.has(row.id);
-
-            return (
-              <tr
-                aria-busy={pending}
-                className={`border-b border-slate-200 text-gray-900 transition-colors hover:bg-amber-50/60 ${
-                  row.original.paid ? 'bg-emerald-50' : 'bg-white'
-                }`}
-                key={row.id}
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <td className={cellClassFor(cell.column.id)} key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
+      <section
+        aria-label={t('reports_table_label')}
+        className="@container overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c2434] lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto"
+      >
+        <table className="w-full border-collapse text-center @max-4xl:block">
+          <thead className="@max-4xl:hidden">
+            {table.getHeaderGroups().map((headerGroup) => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <th
+                    className={`${headerClass}${header.column.id === 'paid' ? ' border-l-0' : ''}${header.column.id === 'date' || header.column.id === 'net' ? ' border-l-2 border-[#0c2434]' : ''}`}
+                    key={header.id}
+                  >
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(header.column.columnDef.header, header.getContext())}
+                  </th>
                 ))}
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            ))}
+          </thead>
+          <tbody className="@max-4xl:grid @max-4xl:gap-3 @xl:@max-4xl:grid-cols-2">
+            {table.getRowModel().rows.map((row) => {
+              const pending = pendingPaidIds.has(row.id);
+
+              return (
+                <tr
+                  aria-busy={pending}
+                  className={`border-b border-slate-200 text-gray-900 transition-colors hover:bg-amber-50/60 @max-4xl:flex @max-4xl:flex-wrap @max-4xl:items-center @max-4xl:rounded-[0.95rem] @max-4xl:border @max-4xl:px-3 @max-4xl:pt-1 @max-4xl:pb-3 ${
+                    row.original.paid ? 'bg-emerald-100 @max-4xl:border-emerald-300' : 'bg-white'
+                  }`}
+                  key={row.id}
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <td
+                      className={cellClassFor(cell.column.id)}
+                      data-empty={isEmptyValue(cell.getValue()) ? '' : undefined}
+                      data-label={cardLabels[cell.column.id]}
+                      key={cell.id}
+                    >
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </section>
 
       <ReportDrawer
         onClose={() => {

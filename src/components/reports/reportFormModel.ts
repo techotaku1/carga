@@ -2,8 +2,8 @@ import * as z from 'zod';
 import type { CargoReport } from './CargoReport';
 import { DEFAULT_DRIVER } from './driversStorage';
 import { todayIsoDate } from './reportDates';
+import { PLATE_OPTIONS } from './reportPlates';
 
-export const PLATE_OPTIONS = ['NQL417', 'ETL242'] as const;
 export const OTHER_PLATE_VALUE = 'other';
 
 export const reportFormSchema = z.object({
@@ -16,6 +16,8 @@ export const reportFormSchema = z.object({
   driver: z.string(),
   note: z.string(),
   fullValue: z.number(),
+  secondValue: z.number(),
+  thirdValue: z.number(),
   extraProfit: z.number(),
   fuelCost: z.number(),
   tollCost: z.number(),
@@ -35,6 +37,8 @@ export const defaultReportFormValues: ReportFormValues = {
   driver: DEFAULT_DRIVER,
   note: '',
   fullValue: 0,
+  secondValue: 0,
+  thirdValue: 0,
   extraProfit: 0,
   fuelCost: 0,
   tollCost: 0,
@@ -60,6 +64,8 @@ export const reportToFormValues = (report: CargoReport): ReportFormValues => {
     driver: report.driver,
     note: report.note,
     fullValue: report.fullValue,
+    secondValue: report.secondValue,
+    thirdValue: report.thirdValue,
     extraProfit: report.extraProfit,
     fuelCost: report.fuelCost,
     tollCost: report.tollCost,

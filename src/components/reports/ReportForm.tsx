@@ -19,15 +19,15 @@ import type { ReportFormValues } from './reportFormModel';
 import {
   defaultReportFormValues,
   OTHER_PLATE_VALUE,
-  PLATE_OPTIONS,
   reportFormSchema,
   reportToFormValues,
 } from './reportFormModel';
 import { ReportMoneyFields } from './ReportMoneyFields';
+import { PLATE_OPTIONS } from './reportPlates';
 
 const fieldLabelClass = 'text-sm font-medium text-gray-700';
 const textInputClass =
-  'w-full rounded-lg border border-gray-300 py-2 pr-3 pl-9 focus:border-[#0c2434] focus:outline-none';
+  'min-h-11 w-full rounded-lg border border-gray-400 bg-white py-2 pr-3 pl-9 text-base focus:border-[#0c2434] focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-[#0c2434]';
 const fieldIconClass = 'pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-400';
 
 export const ReportForm = (props: {
@@ -55,6 +55,8 @@ export const ReportForm = (props: {
       driver: values.driver,
       note: values.note,
       fullValue: values.fullValue,
+      secondValue: values.secondValue,
+      thirdValue: values.thirdValue,
       extraProfit: values.extraProfit,
       fuelCost: values.fuelCost,
       tollCost: values.tollCost,
@@ -70,7 +72,7 @@ export const ReportForm = (props: {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-3 gap-y-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <label htmlFor="plate" className={fieldLabelClass}>
             {t('field_plate')}
@@ -181,19 +183,22 @@ export const ReportForm = (props: {
         </label>
         <div className="relative">
           <FiFileText
-            className="pointer-events-none absolute top-3 left-3 text-gray-400"
+            className="pointer-events-none absolute top-3.5 left-3 text-gray-400"
             aria-hidden="true"
           />
           <textarea id="note" rows={2} className={textInputClass} {...form.register('note')} />
         </div>
       </div>
 
-      <button
-        type="submit"
-        className="self-start rounded-lg bg-[#0c2434] px-4 py-2 font-semibold text-[#f7f5ef] transition-colors hover:bg-[#14161b]"
-      >
-        {editingReport ? t('save_report') : t('add_report')}
-      </button>
+      {/* Stays reachable at the bottom of the drawer while the long form scrolls. */}
+      <div className="sticky bottom-0 -mx-5 -mb-5 border-t border-gray-200 bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <button
+          type="submit"
+          className="min-h-11 w-full rounded-lg bg-[#0c2434] px-5 py-2 font-semibold text-[#f7f5ef] transition-colors hover:bg-[#14161b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c2434] sm:w-auto"
+        >
+          {editingReport ? t('save_report') : t('add_report')}
+        </button>
+      </div>
     </form>
   );
 };

@@ -2,13 +2,15 @@ import type { CargoReport } from './CargoReport';
 
 export type CargoReportsBalance = {
   totalFullValue: number;
+  totalSecondValue: number;
+  totalThirdValue: number;
   totalExtraProfit: number;
   totalFuelCost: number;
   totalTollCost: number;
   totalOtherCost: number;
   totalDriverPayment: number;
   totalCosts: number;
-  totalIncome: number; // entradas: valor completo + tambay
+  totalIncome: number; // entradas: valor + valor 2 + valor 3 + tambay
   totalNet: number; // neto: entradas − salidas (costos)
   loadCount: number;
 };
@@ -41,6 +43,8 @@ export const filterReportsByMonth = (reports: CargoReport[], month?: string) => 
  */
 export const calculateCargoReportsBalance = (reports: CargoReport[]): CargoReportsBalance => {
   let totalFullValue = 0;
+  let totalSecondValue = 0;
+  let totalThirdValue = 0;
   let totalExtraProfit = 0;
   let totalFuelCost = 0;
   let totalTollCost = 0;
@@ -49,6 +53,8 @@ export const calculateCargoReportsBalance = (reports: CargoReport[]): CargoRepor
 
   for (const report of reports) {
     totalFullValue += report.fullValue;
+    totalSecondValue += report.secondValue;
+    totalThirdValue += report.thirdValue;
     totalExtraProfit += report.extraProfit;
     totalFuelCost += report.fuelCost;
     totalTollCost += report.tollCost;
@@ -57,10 +63,12 @@ export const calculateCargoReportsBalance = (reports: CargoReport[]): CargoRepor
   }
 
   const totalCosts = totalFuelCost + totalTollCost + totalOtherCost + totalDriverPayment;
-  const totalIncome = totalFullValue + totalExtraProfit;
+  const totalIncome = totalFullValue + totalSecondValue + totalThirdValue + totalExtraProfit;
 
   return {
     totalFullValue,
+    totalSecondValue,
+    totalThirdValue,
     totalExtraProfit,
     totalFuelCost,
     totalTollCost,

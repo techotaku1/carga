@@ -8,6 +8,8 @@ export type CargoReport = {
   driver: string;
   note: string;
   fullValue: number; // valor completo del flete (total, con ganancia incluida)
+  secondValue: number; // valor 2 (ingreso adicional)
+  thirdValue: number; // valor 3 (ingreso adicional)
   extraProfit: number; // ganancia extra (ingreso adicional)
   fuelCost: number; // gasolina
   tollCost: number; // peajes
@@ -25,11 +27,12 @@ const reportCosts = (report: CargoReport) =>
   report.fuelCost + report.tollCost + report.otherCost + report.driverPayment;
 
 /**
- * Total inflows for a report: full value plus extra income.
+ * Total inflows for a report: the three values plus extra income.
  * @param report - The report to compute from.
  * @returns The income amount.
  */
-const reportIncome = (report: CargoReport) => report.fullValue + report.extraProfit;
+const reportIncome = (report: CargoReport) =>
+  report.fullValue + report.secondValue + report.thirdValue + report.extraProfit;
 
 /**
  * Net result for a report: inflows minus outflows (costs).
